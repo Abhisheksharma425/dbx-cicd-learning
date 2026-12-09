@@ -1,0 +1,39 @@
+bundle:
+  name: hello_cicd
+
+variables:
+  catalog:
+    default: dev_bronze
+
+resources:
+  jobs:
+    hello_job:
+      name: hello-cicd-job
+      tasks:
+        - task_key: run_notebook
+          notebook_task:
+            notebook_path: ./notebooks/hello_notebook
+            base_parameters:
+              catalog: ${var.catalog}
+      # no cluster settings = uses serverless compute (simplest for learning)
+
+targets:
+  dev:
+    mode: development
+    default: true
+    workspace:
+      host: https://adb-7405609422283661.1.azuredatabricks.net/
+    variables:
+      catalog: dev_bronze
+
+  prod:
+    mode: production
+    workspace:
+      host: https://adb-7405617571428006.6.azuredatabricks.net
+    variables:
+      catalog: prod_bronze
+    run_as:
+      service_principal_name: 1bd36c18-77d2-4921-8b06-11088a22cadd
+    permissions:
+      - group_name: grp-dbx-data-engineers
+        level: CAN_VIEW        # engineers can see job runs, not edit

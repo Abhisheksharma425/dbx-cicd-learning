@@ -1,0 +1,20 @@
+name: Deploy to Prod
+
+on:
+  push:
+    branches: [main]        # runs when something is merged into main
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      DATABRICKS_AUTH_TYPE: azure-client-secret
+      ARM_TENANT_ID: ${{ secrets.ARM_TENANT_ID }}
+      ARM_CLIENT_ID: ${{ secrets.ARM_CLIENT_ID }}
+      ARM_CLIENT_SECRET: ${{ secrets.ARM_CLIENT_SECRET }}
+    steps:
+      - uses: actions/checkout@v4            # 1. get the code
+      - uses: databricks/setup-cli@main      # 2. install Databricks tool
+      - run: databricks bundle validate -t prod   # 3. check the packing list
+      - run: databricks bundle deploy -t prod     # 4. deliver to prod
+      - run: databricks bundle run -t prod hello_job   # 5. run it once (optional)
