@@ -12,7 +12,7 @@ resources:
       tasks:
         - task_key: run_notebook
           notebook_task:
-            notebook_path: ./notebooks/hello_notebook
+            notebook_path: ./notebooks/hello_notebook.ipynb
             base_parameters:
               catalog: ${var.catalog}
       # no cluster settings = uses serverless compute (simplest for learning)
@@ -35,5 +35,10 @@ targets:
     run_as:
       service_principal_name: 1bd36c18-77d2-4921-8b06-11088a22cadd
     permissions:
+      - service_principal_name: 1bd36c18-77d2-4921-8b06-11088a22cadd
+        level: CAN_MANAGE
+      - group_name: grp-dbx-admins
+        level: CAN_MANAGE
       - group_name: grp-dbx-data-engineers
-        level: CAN_VIEW        # engineers can see job runs, not edit
+        level: CAN_VIEW        # engineers can see job runs, not edit      
+      
